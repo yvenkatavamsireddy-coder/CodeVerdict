@@ -62,3 +62,9 @@ class Submission(Base):
 
     user = relationship("User", back_populates="submissions")
     problem = relationship("Problem", back_populates="submissions")
+class DemoJob(Base):
+    __tablename__ = "demo_jobs"
+
+    submission_id = Column(Integer, ForeignKey("submissions.id"), primary_key=True)
+    lease = Column(String(64))
+    lease_until = Column(DateTime)
