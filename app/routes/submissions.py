@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models, schemas
 from app.auth import get_current_user
-from judge.runner import run_code
+from judge.runner import JudgeUnavailable, run_code
 import time
 
 router = APIRouter()
@@ -31,7 +31,10 @@ def submit_code(
 
     for tc in test_cases:
         start = time.time()
-        result = run_code(submission.code, tc.input, problem.time_limit)
+        try:
+            result = run_code(submission.code, tc.input, problem.time_limit)
+        except JudgeUnavailable as exc:
+            raise HTTPException(status_code=503, detail="The judge is unavailable. Please try again later.") from exc
         elapsed = int((time.time() - start) * 1000)
         total_runtime += elapsed
 
