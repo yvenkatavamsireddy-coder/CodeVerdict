@@ -1,4 +1,5 @@
 let currentProblemId = null;
+let submissionView = 0;
 
 // ── Page Navigation ──────────────────────────────
 
@@ -109,6 +110,7 @@ async function openProblem(id) {
     const res = await fetch(`/problems/${id}`);
     const problem = await res.json();
     currentProblemId = id;
+    submissionView++;
 
     document.getElementById('problem-title').textContent       = problem.title;
     document.getElementById('problem-difficulty').textContent  = problem.difficulty;
@@ -128,6 +130,7 @@ async function submitCode() {
 
     const code = document.getElementById('code-editor').value;
     if (!code.trim()) return;
+    const view = ++submissionView;
 
     const verdictBox     = document.getElementById('verdict-box');
     const verdictText    = document.getElementById('verdict-text');
@@ -148,11 +151,30 @@ async function submitCode() {
             body: JSON.stringify({ problem_id: currentProblemId, code })
         });
 
-        const data = await res.json();
+        let data = await res.json();
+        if (view !== submissionView) return;
         if (!res.ok) {
             verdictText.textContent = typeof data.detail === 'string' ? data.detail : 'Submission failed. Please try again.';
             verdictText.className = 'verdict-text verdict-RE';
             return;
+        }
+        if (data.verdict === 'PENDING') {
+            verdictText.textContent = 'Queued for the demo laptop';
+            const submissionId = data.id;
+            for (let attempt = 0; attempt < 60 && data.verdict === 'PENDING'; attempt++) {
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                if (view !== submissionView || !isLoggedIn()) return;
+                const status = await fetch(`/submissions/${submissionId}`, {
+                    headers: { Authorization: `Bearer ${getToken()}` }
+                });
+                if (!status.ok) break;
+                data = await status.json();
+                if (view !== submissionView) return;
+            }
+            if (data.verdict === 'PENDING') {
+                verdictText.textContent = 'Queued. Check Submissions for the result.';
+                return;
+            }
         }
         verdictText.textContent = data.verdict;
         verdictText.className   = `verdict-text verdict-${data.verdict}`;

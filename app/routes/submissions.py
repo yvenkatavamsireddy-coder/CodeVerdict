@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models, schemas
 from app.auth import get_current_user
+from app.demo import is_demo_user
 from judge.runner import JudgeUnavailable, run_code
 import time
 
@@ -24,6 +25,16 @@ def submit_code(
     test_cases = db.query(models.TestCase).filter(models.TestCase.problem_id == submission.problem_id).all()
     if not test_cases:
         raise HTTPException(status_code=400, detail="No test cases found for this problem")
+
+    if is_demo_user(current_user):
+        queued = models.Submission(user_id=current_user.id, problem_id=problem.id,
+                                   code=submission.code, verdict="PENDING")
+        db.add(queued)
+        db.flush()
+        db.add(models.DemoJob(submission_id=queued.id))
+        db.commit()
+        db.refresh(queued)
+        return queued
 
     # run judge
     verdict = "AC"
