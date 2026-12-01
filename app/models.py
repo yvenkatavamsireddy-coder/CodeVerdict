@@ -15,6 +15,14 @@ class User(Base):
     submissions = relationship("Submission", back_populates="user")
 
 
+class LoginSession(Base):
+    __tablename__ = "login_sessions"
+
+    token_hash = Column(String(64), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
+
+
 class Problem(Base):
     __tablename__ = "problems"
 

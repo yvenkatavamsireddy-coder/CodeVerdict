@@ -2,6 +2,10 @@ import subprocess
 import tempfile
 import os
 
+class JudgeUnavailable(Exception):
+    pass
+
+
 def run_code(code: str, stdin: str = "", timeout: int = 5):
     # create unique temp file
     with tempfile.NamedTemporaryFile(suffix=".py", mode="w", delete=False) as f:
@@ -27,6 +31,9 @@ def run_code(code: str, stdin: str = "", timeout: int = 5):
             timeout=timeout + 2
         )
 
+        if result.returncode == 125:
+            raise JudgeUnavailable("Docker could not start the judge container")
+
         if result.returncode == 124:
             return {"verdict": "TLE", "output": None}
 
@@ -35,6 +42,8 @@ def run_code(code: str, stdin: str = "", timeout: int = 5):
 
         return {"verdict": "ran", "output": result.stdout.strip()}
 
+    except FileNotFoundError as exc:
+        raise JudgeUnavailable("Docker is unavailable") from exc
     except subprocess.TimeoutExpired:
         return {"verdict": "TLE", "output": None}
 

@@ -35,20 +35,26 @@ async function login() {
     const password = document.getElementById('login-password').value;
     document.getElementById('login-error').textContent = '';
 
-    const res = await fetch(`/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-    });
+    try {
+        const res = await fetch(`/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
 
-    if (res.ok) {
-        const data = await res.json();
-        localStorage.setItem('token', data.access_token);
-        localStorage.setItem('username', username);
-        updateNavbar();
-        showPage('problems');
-    } else {
-        document.getElementById('login-error').textContent = 'Invalid username or password.';
+        if (res.ok) {
+            const data = await res.json();
+            localStorage.setItem('token', data.access_token);
+            localStorage.setItem('username', username);
+            updateNavbar();
+            showPage('problems');
+        } else {
+            document.getElementById('login-error').textContent = res.status === 400 || res.status === 401
+                    ? 'Invalid username or password.'
+                    : 'Sign-in is temporarily unavailable. Please try again.';
+        }
+    } catch {
+        document.getElementById('login-error').textContent = 'Could not reach the sign-in service. Please try again.';
     }
 }
 
@@ -143,6 +149,11 @@ async function submitCode() {
         });
 
         const data = await res.json();
+        if (!res.ok) {
+            verdictText.textContent = typeof data.detail === 'string' ? data.detail : 'Submission failed. Please try again.';
+            verdictText.className = 'verdict-text verdict-RE';
+            return;
+        }
         verdictText.textContent = data.verdict;
         verdictText.className   = `verdict-text verdict-${data.verdict}`;
         verdictRuntime.textContent = `Runtime: ${data.runtime} ms`;
