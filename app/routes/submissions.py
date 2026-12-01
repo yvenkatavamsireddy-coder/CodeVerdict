@@ -75,7 +75,10 @@ def get_submission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
-    submission = db.query(models.Submission).filter(models.Submission.id == submission_id).first()
+    submission = db.query(models.Submission).filter(
+        models.Submission.id == submission_id,
+        models.Submission.user_id == current_user.id,
+    ).first()
     if not submission:
         raise HTTPException(status_code=404, detail="Submission not found")
     return submission

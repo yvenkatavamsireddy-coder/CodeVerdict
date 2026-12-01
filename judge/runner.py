@@ -12,10 +12,11 @@ def run_code(code: str, stdin: str = "", timeout: int = 5):
         result = subprocess.run(
             [
                 "docker", "run", "--rm",
+                "--network", "none",
                 "--memory", "128m",
                 "--cpus", "0.5",
                 "-i",
-                "-v", f"{filepath}:/app/solution.py",
+                "-v", f"{filepath}:/app/solution.py:ro",
                 "python:3.11-slim",
                 "timeout", str(timeout),
                 "python3", "/app/solution.py"

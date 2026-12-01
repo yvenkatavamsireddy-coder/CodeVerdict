@@ -1,4 +1,3 @@
-const API = 'http://127.0.0.1:8000';
 let currentProblemId = null;
 
 // ── Page Navigation ──────────────────────────────
@@ -36,7 +35,7 @@ async function login() {
     const password = document.getElementById('login-password').value;
     document.getElementById('login-error').textContent = '';
 
-    const res = await fetch(`${API}/auth/login`, {
+    const res = await fetch(`/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password })
@@ -59,7 +58,7 @@ async function register() {
     const password = document.getElementById('register-password').value;
     document.getElementById('register-error').textContent = '';
 
-    const res = await fetch(`${API}/auth/register`, {
+    const res = await fetch(`/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, email, password })
@@ -83,7 +82,7 @@ function logout() {
 // ── Problems ─────────────────────────────────────
 
 async function loadProblems() {
-    const res = await fetch(`${API}/problems/`);
+    const res = await fetch(`/problems/`);
     const problems = await res.json();
     const tbody = document.getElementById('problems-list');
     tbody.innerHTML = '';
@@ -101,7 +100,7 @@ async function loadProblems() {
 }
 
 async function openProblem(id) {
-    const res = await fetch(`${API}/problems/${id}`);
+    const res = await fetch(`/problems/${id}`);
     const problem = await res.json();
     currentProblemId = id;
 
@@ -134,7 +133,7 @@ async function submitCode() {
     verdictRuntime.textContent  = '';
 
     try {
-        const res = await fetch(`${API}/submissions/`, {
+        const res = await fetch(`/submissions/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -161,7 +160,7 @@ async function loadSubmissions() {
     const list = document.getElementById('submissions-list');
     list.innerHTML = '<p class="empty-state">Loading...</p>';
 
-    const res = await fetch(`${API}/submissions/me/all`, {
+    const res = await fetch(`/submissions/me/all`, {
         headers: { 'Authorization': `Bearer ${getToken()}` }
     });
 
